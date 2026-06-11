@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qutunu Seç</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0b2a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        /* Yan Panellər (Məbləğlər) */
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 200px;
+        }
+
+        .panel-header {
+            background-color: #4a00e0;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .amount-box {
+            padding: 8px;
+            text-align: center;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .left-panel .amount-box {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            border: 1px solid #7a9cf5;
+        }
+
+        .right-panel .amount-box {
+            background: linear-gradient(90deg, #cb2d3e 0%, #ef473a 100%);
+            border: 1px solid #ff7b70;
+        }
+
+        /* Silinmiş məbləğ efekti */
+        .amount-box.disabled {
+            opacity: 0.3;
+            text-decoration: line-through;
+            filter: grayscale(100%);
+        }
+
+        /* Orta Qutular Bölməsi */
+        .center-board {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .center-board h2 {
+            color: #00d2ff;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .boxes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .box {
+            background: linear-gradient(180deg, #f6d365 0%, #fda085 100%);
+            border: 2px solid #fff;
+            border-radius: 8px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #5d2b00;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .box:hover {
+            transform: scale(1.05);
+        }
+
+        /* Açılmış qutu efekti */
+        .box.opened {
+            background: #2a2a4a;
+            color: #fff;
+            border-color: #555;
+            cursor: default;
+            pointer-events: none;
+            box-shadow: none;
+            font-size: 16px;
+        }
+
+        /* Ekrana uyğunlaşdırma (Mobil üçün) */
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .panel {
+                width: 100%;
+                max-width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .amount-box {
+                flex: 1 1 20%;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="panel left-panel">
+            <div class="panel-header">💰 PUL MİQDARLARI</div>
+            <div id="left-amounts"></div>
+        </div>
+
+        <div class="center-board">
+            <h2>QUTUNU SEÇ</h2>
+            <div class="boxes-grid" id="boxes-grid"></div>
+        </div>
+
+        <div class="panel right-panel">
+            <div class="panel-header">💰 PUL MİQDARLARI</div>
+            <div id="right-amounts"></div>
+        </div>
+    </div>
+
+    <script>
+        // Məbləğlər (Sol və Sağ panellər üçün)
+        const leftValues = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5];
+        const rightValues = [8, 8.5, 9, 9.5, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50];
+        
+        // Bütün məbləğləri bir array-də toplayırıq
+        const allValues = [...leftValues, ...rightValues];
+
+        // Məbləğləri təsadüfi qarışdırmaq üçün funksiya (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Qutuların arxasına gizlənəcək qarışdırılmış məbləğlər
+        const hiddenValues = shuffleArray([...allValues]);
+
+        // DOM elementlərini seçirik
+        const leftContainer = document.getElementById('left-amounts');
+        const rightContainer = document.getElementById('right-amounts');
+        const boxesContainer = document.getElementById('boxes-grid');
+
+        // Yan panellərdəki məbləğləri ekrana yazdırmaq funksiyası
+        function renderPanel(values, container) {
+            values.forEach(val => {
+                const div = document.createElement('div');
+                div.className = 'amount-box';
+                div.id = `amount-${val}`; // Hər məbləğə xüsusi ID veririk ki, sonra tapa bilək
+                div.innerText = `₼ ${val}`;
+                container.appendChild(div);
+            });
+        }
+
+        renderPanel(leftValues, leftContainer);
+        renderPanel(rightValues, rightContainer);
+
+        // 30 Qutunu ekrana yazdırmaq
+        for (let i = 0; i < 30; i++) {
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.innerText = i + 1; // Qutu nömrəsi
+            
+            // Qutuya kliklədikdə baş verəcək hadisə
+            box.addEventListener('click', function() {
+                const revealedAmount = hiddenValues[i]; // Gizli məbləği tapır
+                
+                // Qutunun vizualını dəyişir və məbləği içinə yazır
+                this.classList.add('opened');
+                this.innerHTML = `₼<br>${revealedAmount}`;
+                
+                // Yan paneldəki həmin məbləği tapıb "disabled" (silinmiş) edir
+                const amountElement = document.getElementById(`amount-${revealedAmount}`);
+                if(amountElement) {
+                    amountElement.classList.add('disabled');
+                }
+            });
+
+            boxesContainer.appendChild(box);
+        }
+    </script>
+</body>
+</html>
