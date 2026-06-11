@@ -3,76 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qutunu Seç</title>
+    <title>Qutunu Seç - Premium</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
         }
 
         body {
-            background-color: #0b0b2a;
+            background: radial-gradient(circle at center, #1b1b3a 0%, #050510 100%);
             color: white;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             padding: 20px;
+            overflow: hidden;
         }
 
         .game-container {
             display: flex;
-            gap: 20px;
+            gap: 30px;
             max-width: 1200px;
             width: 100%;
             justify-content: space-between;
+            position: relative;
+            z-index: 1;
+            transition: filter 0.5s;
         }
 
-        /* Yan Panellər (Məbləğlər) */
+        .game-container.blurred {
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        /* Yan Panellər */
         .panel {
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            max-width: 200px;
+            gap: 8px;
+            max-width: 220px;
         }
 
         .panel-header {
-            background-color: #4a00e0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             text-align: center;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+            letter-spacing: 1px;
         }
 
         .amount-box {
             padding: 8px;
             text-align: center;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 14px;
-            transition: 0.3s;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
         }
 
         .left-panel .amount-box {
-            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
-            border: 1px solid #7a9cf5;
+            background: linear-gradient(90deg, #2b5876 0%, #4e4376 100%);
+            border: 1px solid #6b8cce;
         }
 
         .right-panel .amount-box {
-            background: linear-gradient(90deg, #cb2d3e 0%, #ef473a 100%);
-            border: 1px solid #ff7b70;
+            background: linear-gradient(90deg, #b224ef 0%, #7579ff 100%);
+            border: 1px solid #c48eff;
         }
 
-        /* Silinmiş məbləğ efekti */
         .amount-box.disabled {
             opacity: 0.3;
-            text-decoration: line-through;
+            transform: scale(0.95);
             filter: grayscale(100%);
+        }
+
+        .amount-box.disabled::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: red;
+            transform: translateY(-50%);
+            box-shadow: 0 0 5px red;
         }
 
         /* Orta Qutular Bölməsi */
@@ -84,51 +111,161 @@
         }
 
         .center-board h2 {
-            color: #00d2ff;
-            margin-bottom: 20px;
-            letter-spacing: 2px;
+            color: #ffd700;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            font-size: 28px;
+            font-weight: 800;
         }
 
         .boxes-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
+            gap: 12px;
             width: 100%;
-            max-width: 500px;
+            max-width: 550px;
         }
 
         .box {
-            background: linear-gradient(180deg, #f6d365 0%, #fda085 100%);
+            background: linear-gradient(135deg, #f6d365 0%, #ffb347 100%);
             border: 2px solid #fff;
-            border-radius: 8px;
+            border-radius: 12px;
             aspect-ratio: 1 / 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 20px;
-            font-weight: bold;
-            color: #5d2b00;
+            font-size: 24px;
+            font-weight: 800;
+            color: #613a00;
             cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 6px 0 #cc8400, 0 10px 20px rgba(0,0,0,0.4);
+            transition: all 0.2s;
+            position: relative;
         }
 
-        .box:hover {
-            transform: scale(1.05);
+        .box:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #cc8400, 0 5px 10px rgba(0,0,0,0.4);
         }
 
-        /* Açılmış qutu efekti */
+        .box:hover:not(.opened) {
+            filter: brightness(1.1);
+            transform: scale(1.05) translateY(-2px);
+        }
+
         .box.opened {
             background: #2a2a4a;
             color: #fff;
-            border-color: #555;
+            border-color: #444;
             cursor: default;
             pointer-events: none;
-            box-shadow: none;
-            font-size: 16px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+            font-size: 18px;
+            transform: scale(0.95);
         }
 
-        /* Ekrana uyğunlaşdırma (Mobil üçün) */
+        /* Modal (Final və Təbrik) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e1e38 0%, #111122 100%);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #4a00e0;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(74, 0, 224, 0.6);
+            transform: scale(0.8);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h1 {
+            color: #00ffcc;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(0,255,204,0.5);
+        }
+
+        .modal-content p {
+            font-size: 16px;
+            color: #ddd;
+            margin-bottom: 30px;
+        }
+
+        .final-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .final-box {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f6d365 0%, #ffb347 100%);
+            border: 2px solid #fff;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #613a00;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #cc8400, 0 15px 25px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .final-box:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 0 #cc8400, 0 0 0 0 rgba(255, 179, 71, 0.7); }
+            70% { box-shadow: 0 8px 0 #cc8400, 0 0 0 15px rgba(255, 179, 71, 0); }
+            100% { box-shadow: 0 8px 0 #cc8400, 0 0 0 0 rgba(255, 179, 71, 0); }
+        }
+
+        /* Konfeti Efekti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            z-index: 100;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Mobil üçün */
         @media (max-width: 768px) {
             .game-container {
                 flex-direction: column;
@@ -141,18 +278,17 @@
                 flex-wrap: wrap;
                 justify-content: center;
             }
-            .amount-box {
-                flex: 1 1 20%;
-                font-size: 12px;
-            }
+            .amount-box { flex: 1 1 18%; font-size: 11px; padding: 5px; }
+            .box { font-size: 18px; }
+            .center-board h2 { font-size: 22px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="game-container">
+    <div class="game-container" id="game-container">
         <div class="panel left-panel">
-            <div class="panel-header">💰 PUL MİQDARLARI</div>
+            <div class="panel-header">💰 KİÇİK MƏBLƏĞLƏR</div>
             <div id="left-amounts"></div>
         </div>
 
@@ -162,20 +298,36 @@
         </div>
 
         <div class="panel right-panel">
-            <div class="panel-header">💰 PUL MİQDARLARI</div>
+            <div class="panel-header">💎 BÖYÜK MƏBLƏĞLƏR</div>
             <div id="right-amounts"></div>
         </div>
     </div>
 
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content" id="modal-content">
+            <h1 id="modal-title">SON 2 QUTU!</h1>
+            <p id="modal-desc">Şansını sına! Öz qutunu seç və qazan!</p>
+            <div class="final-boxes" id="final-boxes">
+                </div>
+        </div>
+    </div>
+
     <script>
-        // Məbləğlər (Sol və Sağ panellər üçün)
+        // Səs Effektləri (Mixkit-dən professional pulsuz səslər)
+        const soundGood = new Audio('https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3'); // Kiçik məbləğ gedəndə (Yaxşıdır)
+        const soundBad = new Audio('https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3'); // Böyük məbləğ gedəndə (Pisdir)
+        const soundWin = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3'); // Qalibiyyət!
+
+        soundGood.volume = 0.5;
+        soundBad.volume = 0.5;
+        soundWin.volume = 0.8;
+
+        // Məbləğlər
         const leftValues = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5];
         const rightValues = [8, 8.5, 9, 9.5, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 50];
-        
-        // Bütün məbləğləri bir array-də toplayırıq
         const allValues = [...leftValues, ...rightValues];
 
-        // Məbləğləri təsadüfi qarışdırmaq üçün funksiya (Fisher-Yates Shuffle)
+        // Qarışdırma alqoritmi
         function shuffleArray(array) {
             let currentIndex = array.length, randomIndex;
             while (currentIndex !== 0) {
@@ -186,20 +338,22 @@
             return array;
         }
 
-        // Qutuların arxasına gizlənəcək qarışdırılmış məbləğlər
         const hiddenValues = shuffleArray([...allValues]);
+        let openedCount = 0;
+        let unrevealedBoxes = []; // Sonda qalan 2 qutunu yadda saxlamaq üçün
 
-        // DOM elementlərini seçirik
         const leftContainer = document.getElementById('left-amounts');
         const rightContainer = document.getElementById('right-amounts');
         const boxesContainer = document.getElementById('boxes-grid');
+        const gameContainer = document.getElementById('game-container');
+        const modal = document.getElementById('modal');
 
-        // Yan panellərdəki məbləğləri ekrana yazdırmaq funksiyası
+        // Məbləğləri ekrana yazdırır
         function renderPanel(values, container) {
             values.forEach(val => {
                 const div = document.createElement('div');
                 div.className = 'amount-box';
-                div.id = `amount-${val}`; // Hər məbləğə xüsusi ID veririk ki, sonra tapa bilək
+                div.id = `amount-${val}`;
                 div.innerText = `₼ ${val}`;
                 container.appendChild(div);
             });
@@ -208,28 +362,91 @@
         renderPanel(leftValues, leftContainer);
         renderPanel(rightValues, rightContainer);
 
-        // 30 Qutunu ekrana yazdırmaq
+        // Qutuları yaratmaq
         for (let i = 0; i < 30; i++) {
+            unrevealedBoxes.push(i); // Başlanğıcda bütün qutular açılmamışdır
+
             const box = document.createElement('div');
             box.className = 'box';
-            box.innerText = i + 1; // Qutu nömrəsi
+            box.innerText = i + 1;
+            box.id = `box-${i}`;
             
-            // Qutuya kliklədikdə baş verəcək hadisə
             box.addEventListener('click', function() {
-                const revealedAmount = hiddenValues[i]; // Gizli məbləği tapır
-                
-                // Qutunun vizualını dəyişir və məbləği içinə yazır
+                if (openedCount >= 28) return; // 28 qutu açılıbsa, kilidlə
+
+                const revealedAmount = hiddenValues[i];
                 this.classList.add('opened');
                 this.innerHTML = `₼<br>${revealedAmount}`;
                 
-                // Yan paneldəki həmin məbləği tapıb "disabled" (silinmiş) edir
+                // Qutunu açılmamışlar siyahısından silirik
+                unrevealedBoxes = unrevealedBoxes.filter(index => index !== i);
+
                 const amountElement = document.getElementById(`amount-${revealedAmount}`);
-                if(amountElement) {
-                    amountElement.classList.add('disabled');
+                if(amountElement) amountElement.classList.add('disabled');
+
+                // Səs effekti (Kiçik məbləğ gedəndə sevinirik, böyük gedəndə kədərlənirik)
+                if (revealedAmount <= 7.5) {
+                    soundGood.currentTime = 0; soundGood.play();
+                } else {
+                    soundBad.currentTime = 0; soundBad.play();
+                }
+
+                openedCount++;
+
+                // Əgər 28 qutu açılıbsa (sona 2 dənə qalıbsa)
+                if (openedCount === 28) {
+                    setTimeout(triggerFinalStage, 1000);
                 }
             });
 
             boxesContainer.appendChild(box);
+        }
+
+        // FİNAL MƏRHƏLƏSİ
+        function triggerFinalStage() {
+            gameContainer.classList.add('blurred'); // Arxa planı dumanlandır
+            modal.classList.add('active'); // Modalı aç
+
+            const finalBoxesContainer = document.getElementById('final-boxes');
+            finalBoxesContainer.innerHTML = '';
+
+            // Qalan 2 qutunu final ekranına əlavə et
+            unrevealedBoxes.forEach(boxIndex => {
+                const finalBox = document.createElement('div');
+                finalBox.className = 'final-box';
+                finalBox.innerText = boxIndex + 1;
+
+                finalBox.addEventListener('click', function() {
+                    const finalAmount = hiddenValues[boxIndex];
+                    showWinner(finalAmount);
+                });
+
+                finalBoxesContainer.appendChild(finalBox);
+            });
+        }
+
+        // QALİBİYYƏT VƏ KONFETİ
+        function showWinner(amount) {
+            soundWin.play(); // Təbrik səsi
+            createConfetti(); // Konfeti yağdır
+
+            document.getElementById('modal-title').innerHTML = "🎉 MÖHTƏŞƏM! 🎉";
+            document.getElementById('modal-desc').innerHTML = `Sizin qazandığınız məbləğ:<br><br><span style="font-size: 40px; color: #00ffcc; font-weight: 800;">₼ ${amount}</span>`;
+            document.getElementById('final-boxes').style.display = 'none'; // Qutuları gizlət
+        }
+
+        // Konfeti animasiyası funksiyası
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.opacity = Math.random();
+                document.body.appendChild(confetti);
+            }
         }
     </script>
 </body>
